@@ -102,4 +102,4 @@ It checks every module, runs the tests, and asks the sample questions in the int
 
 ## License
 
-[MIT](LICENSE), copyright 2026 Mirae Research (미래 리서치).
+[MIT](LICENSE), copyright 2026 Mirae Research.
