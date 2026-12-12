@@ -1,0 +1,19 @@
+;; @llm.config: the size of the model and how it is trained. fit and ask must agree on the sizes,
+;; so both read them from here.
+(module @llm.config
+  (lang 0)
+  ;; tokens a word can fold onto, counting token 0 for text with no word
+  (const @vocab i64 1024)
+  ;; numbers per token inside the model
+  (const @dim i64 16)
+  (const @hidden i64 32)
+  ;; words read from an input; the rest are ignored
+  (const @tmax i64 16)
+  ;; one example in this many is kept out of learning and used to calibrate the probabilities
+  (const @aside i64 6)
+  ;; training: passes over the examples, examples per step, step size, and the seed of every random choice
+  (const @epochs i64 20)
+  (const @batch i64 16)
+  (const @rate f64 0.01)
+  (const @seed i64 1)
+)

@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # the toolchain is taken from its official place, a tokencraft release, never built here
+  TOKENCRAFT: v0.1.0
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: tokencraft, from its release
+        run: |
+          base=https://github.com/team-mirae/tokencraft/releases/download/$TOKENCRAFT
+          curl -fsSLO $base/tokencraft-linux-${{ matrix.arch }}.tar.gz
+          curl -fsSLO $base/SHA256SUMS
+          grep "linux-${{ matrix.arch }}" SHA256SUMS | sha256sum -c -
+          tar xzf tokencraft-linux-${{ matrix.arch }}.tar.gz
+          ./tokencraft version
+      # checks, tests, trains natively and compares the weights with the ones checked in, then asks
+      - name: Check, test, train and ask
+        run: ./test.sh ./tokencraft
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-on-${{ matrix.arch }}
+          path: |
+            out/ask
+            out/fit
+            out/fit.txt
